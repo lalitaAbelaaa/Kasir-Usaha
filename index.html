@@ -68,11 +68,12 @@
       </div>
     </div>
 
-    <!-- TAB NAVIGASI -->
-    <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm text-xs font-bold">
-      <button onclick="bukaTab('tabJual')" id="navJual" class="py-2 rounded-lg bg-teal-600 text-white">Catat Jual</button>
-      <button onclick="bukaTab('tabStok')" id="navStok" class="py-2 rounded-lg text-slate-600">Stok Bahan</button>
+    <!-- TAB NAVIGASI (5 Tab) -->
+    <div class="grid grid-cols-5 gap-1 bg-white p-1.5 rounded-xl shadow-sm text-[11px] font-bold">
+      <button onclick="bukaTab('tabJual')" id="navJual" class="py-2 rounded-lg bg-teal-600 text-white">Jual</button>
+      <button onclick="bukaTab('tabStok')" id="navStok" class="py-2 rounded-lg text-slate-600">Stok</button>
       <button onclick="bukaTab('tabKeluar')" id="navKeluar" class="py-2 rounded-lg text-slate-600">Keluar</button>
+      <button onclick="bukaTab('tabTutup')" id="navTutup" class="py-2 rounded-lg text-slate-600">Tutup Kas</button>
       <button onclick="bukaTab('tabRiwayat')" id="navRiwayat" class="py-2 rounded-lg text-slate-600">Riwayat</button>
     </div>
 
@@ -87,7 +88,6 @@
         </select>
       </div>
 
-      <!-- WRAPPER VARIAN RASA (Otomatis sembunyi jika pilih Topping) -->
       <div id="wrapRasa">
         <label class="block text-sm font-semibold text-slate-600 mb-1">Varian Rasa (Opsional - potong stok sachet):</label>
         <select id="pilihRasa"
@@ -114,7 +114,6 @@
         </div>
       </div>
 
-      <!-- PREVIEW HITUNGAN OTOMATIS -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm space-y-1">
         <div class="flex justify-between">
           <span class="text-slate-500">Total Bayar / Omzet:</span>
@@ -138,7 +137,6 @@
 
     <!-- TAB 2: STOK BAHAN -->
     <div id="tabStok" class="space-y-4 hidden">
-      <!-- FORM INPUT STOK MASUK (RESTOCK) -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="text-base font-bold text-slate-800">+ Input Stok Masuk (Restock)</h3>
         <div>
@@ -166,7 +164,6 @@
         </button>
       </div>
 
-      <!-- DAFTAR STOK -->
       <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
         <h3 class="text-base font-bold text-slate-800">Daftar Stok Bahan & Kemasan</h3>
         <div id="listStok" class="space-y-2 text-sm"></div>
@@ -199,7 +196,43 @@
       </div>
     </div>
 
-    <!-- TAB 4: RIWAYAT PENJUALAN -->
+    <!-- TAB 4: TUTUP KAS HARIAN (CEK MINUS / LEBIH) -->
+    <div id="tabTutup" class="space-y-4 hidden">
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-800">Tutup Kas / Cek Uang Hari Ini</h3>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center text-sm">
+          <span class="text-slate-600">Total Tercatat Hari Ini (Sistem):</span>
+          <strong id="tutupOmzetHariIni" class="text-slate-800 text-base">Rp 0</strong>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Uang Fisik / Aktual yang Diterima (Rp)</label>
+          <input type="number" id="inputUangAktual" placeholder="cth: 50000" min="0" oninput="hitungSelisihKas()"
+            class="w-full border-2 border-slate-300 rounded-xl p-2.5 text-base font-bold focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="inputCatatanTutup" placeholder="cth: Kurang kembalian 1rb / ada tip"
+            class="w-full border-2 border-slate-300 rounded-xl p-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+
+        <!-- HASIL PERBANDINGAN -->
+        <div id="boxHasilSelisih" class="rounded-xl p-3 text-sm font-bold text-center bg-slate-100 text-slate-500">
+          Masukkan uang fisik untuk cek selisih
+        </div>
+
+        <button onclick="simpanTutupKas()" id="btnSimpanTutup"
+          class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          Simpan Laporan Tutup Kas
+        </button>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-2.5">
+        <h3 class="text-base font-bold text-slate-800">Riwayat Tutup Kas</h3>
+        <div id="listTutupKas" class="space-y-2 text-sm"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: RIWAYAT PENJUALAN -->
     <div id="tabRiwayat" class="bg-white p-4 rounded-2xl shadow-sm space-y-3 hidden">
       <h3 class="text-base font-bold text-slate-800">15 Penjualan Terakhir</h3>
       <div id="listRiwayat" class="space-y-2.5 text-sm"></div>
@@ -208,14 +241,13 @@
   </div>
 
   <script>
-    // =========================================================================
-    // URL WEB APP DARI APPS SCRIPT (Tetap sama jika update via Kelola Deployment)
-    // =========================================================================
     const API_URL = "https://script.google.com/macros/s/AKfycbzZYrAAqGojal2yaXAdHPS_HigyjhP_Kp143enVdGHLrEf-vhUdt9aD-CKp2TMbzAxV/exec";
 
     let currentPin = "";
     let dataMenus = [];
     let dataStoks = [];
+    let omzetHariIniGlobal = 0;
+
     const formatRp = (angka) => {
       const n = Number(angka) || 0;
       const prefix = n < 0 ? "-Rp " : "Rp ";
@@ -223,10 +255,16 @@
     };
 
     function bukaTab(tabId) {
-      ["tabJual", "tabStok", "tabKeluar", "tabRiwayat"].forEach(id => {
+      ["tabJual", "tabStok", "tabKeluar", "tabTutup", "tabRiwayat"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== tabId);
       });
-      const mapNav = { tabJual: "navJual", tabStok: "navStok", tabKeluar: "navKeluar", tabRiwayat: "navRiwayat" };
+      const mapNav = {
+        tabJual: "navJual",
+        tabStok: "navStok",
+        tabKeluar: "navKeluar",
+        tabTutup: "navTutup",
+        tabRiwayat: "navRiwayat"
+      };
       Object.values(mapNav).forEach(btnId => {
         const el = document.getElementById(btnId);
         el.className = btnId === mapNav[tabId]
@@ -267,20 +305,24 @@
         if (data.status === "success") {
           dataMenus = data.menus || [];
           dataStoks = data.stoks || [];
+          omzetHariIniGlobal = Number(data.ringkasan.omzetHariIni) || 0;
 
           document.getElementById("valSaldoKas").innerText = formatRp(data.ringkasan.saldoKas);
           document.getElementById("valOmzet").innerText = formatRp(data.ringkasan.totalOmzet);
           document.getElementById("valHpp").innerText = formatRp(data.ringkasan.totalHpp);
           document.getElementById("valLaba").innerText = formatRp(data.ringkasan.totalLaba);
           document.getElementById("valKeluar").innerText = formatRp(data.ringkasan.totalPengeluaran);
+          document.getElementById("tutupOmzetHariIni").innerText = formatRp(omzetHariIniGlobal);
 
           isiDropdownMenu();
           isiDropdownRasa();
           isiDropdownBahanMasuk();
           renderStok();
           renderPengeluaran(data.riwayatPengeluaran);
+          renderTutupKas(data.riwayatTutup);
           renderRiwayat(data.riwayat);
           hitungEstimasi();
+          hitungSelisihKas();
 
           if (btnRef) btnRef.innerText = "↻ Segarkan";
           return true;
@@ -296,7 +338,6 @@
     function isiDropdownMenu() {
       const sel = document.getElementById("pilihMenu");
       sel.innerHTML = "";
-      // Tampilkan semua menu termasuk Topping (T1, T2) dan Sachet (S1-S9)
       dataMenus.forEach(m => {
         const labelKat = m.kategori ? `[${m.kategori}] ` : "";
         sel.innerHTML += `<option value="${m.id}">${labelKat}${m.nama} (${formatRp(m.hargaJual)})</option>`;
@@ -308,7 +349,6 @@
       sel.innerHTML = `<option value="">-- Tidak pilih / otomatis sesuai resep --</option>`;
       dataStoks.forEach(s => {
         const num = parseInt(String(s.id).replace("B", ""), 10);
-        // Hanya tampilkan varian sachet (bukan bahan gram seperti Gula, SKM, Evaporasi, Teh Thai Tea)
         if (num >= 9 && s.satuan.toLowerCase() === "pcs") {
           sel.innerHTML += `<option value="${s.id}">${s.nama} (sisa ${s.stok} ${s.satuan})</option>`;
         }
@@ -335,9 +375,7 @@
       const gridQtyTopping = document.getElementById("gridQtyTopping");
       const labelQty = document.getElementById("labelQty");
 
-      // Atur tampilan form sesuai kategori menu
       if (kat === "topping") {
-        // Beli Boba / Popping Boba doang: sembunyikan rasa & topping tambahan
         wrapRasa.classList.add("hidden");
         wrapBoba.classList.add("hidden");
         wrapPopping.classList.add("hidden");
@@ -347,7 +385,6 @@
         document.getElementById("inputBoba").value = 0;
         document.getElementById("inputPopping").value = 0;
       } else if (kat === "sachet") {
-        // Beli Sachet mentah doang: tetap tampilkan varian rasa (untuk Teajus/Pop Ice), sembunyikan boba/popping
         wrapRasa.classList.remove("hidden");
         wrapBoba.classList.add("hidden");
         wrapPopping.classList.add("hidden");
@@ -356,7 +393,6 @@
         document.getElementById("inputBoba").value = 0;
         document.getElementById("inputPopping").value = 0;
       } else {
-        // Minuman biasa (Cekek / Cup): tampilkan semua
         wrapRasa.classList.remove("hidden");
         wrapBoba.classList.remove("hidden");
         wrapPopping.classList.remove("hidden");
@@ -378,6 +414,69 @@
       document.getElementById("prevOmzet").innerText = formatRp(omzet);
       document.getElementById("prevHpp").innerText = formatRp(hpp);
       document.getElementById("prevLaba").innerText = formatRp(laba);
+    }
+
+    function hitungSelisihKas() {
+      const val = document.getElementById("inputUangAktual").value;
+      const box = document.getElementById("boxHasilSelisih");
+      if (val === "") {
+        box.className = "rounded-xl p-3 text-sm font-bold text-center bg-slate-100 text-slate-500";
+        box.innerText = "Masukkan uang fisik untuk cek selisih";
+        return;
+      }
+
+      const aktual = Number(val) || 0;
+      const selisih = aktual - omzetHariIniGlobal;
+
+      if (selisih === 0) {
+        box.className = "rounded-xl p-3 text-sm font-bold text-center bg-teal-100 text-teal-800";
+        box.innerText = "✓ PAS! Uang sesuai dengan catatan sistem.";
+      } else if (selisih > 0) {
+        box.className = "rounded-xl p-3 text-sm font-bold text-center bg-blue-100 text-blue-800";
+        box.innerText = `▲ LEBIH ${formatRp(selisih)} dari catatan sistem`;
+      } else {
+        box.className = "rounded-xl p-3 text-sm font-bold text-center bg-rose-100 text-rose-700";
+        box.innerText = `▼ MINUS ${formatRp(Math.abs(selisih))} dari catatan sistem`;
+      }
+    }
+
+    async function simpanTutupKas() {
+      const val = document.getElementById("inputUangAktual").value;
+      if (val === "") return alert("Masukkan nominal uang fisik dulu!");
+      const uangAktual = Number(val) || 0;
+      const catatan = document.getElementById("inputCatatanTutup").value.trim();
+
+      const btn = document.getElementById("btnSimpanTutup");
+      btn.innerText = "Menyimpan...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            pin: currentPin,
+            action: "simpanTutupKas",
+            omzetSistem: omzetHariIniGlobal,
+            uangAktual,
+            catatan
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          alert(`Tutup kas tersimpan!\nStatus: ${data.statusKas} (${formatRp(data.selisih)})`);
+          document.getElementById("inputUangAktual").value = "";
+          document.getElementById("inputCatatanTutup").value = "";
+          await muatData();
+        } else {
+          alert("Gagal: " + data.message);
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      }
+
+      btn.innerText = "Simpan Laporan Tutup Kas";
+      btn.disabled = false;
     }
 
     async function simpanPenjualan() {
@@ -582,6 +681,36 @@
               <span class="text-xs text-slate-400">${item.tanggal}</span>
             </div>
             <strong class="text-rose-600 text-sm">${formatRp(item.nominal)}</strong>
+          </div>
+        `;
+      });
+    }
+
+    function renderTutupKas(list) {
+      const container = document.getElementById("listTutupKas");
+      if (!list || list.length === 0) {
+        container.innerHTML = '<p class="text-slate-400 text-center py-4">Belum ada riwayat tutup kas.</p>';
+        return;
+      }
+      container.innerHTML = "";
+      list.forEach(item => {
+        let badge = "bg-teal-100 text-teal-800";
+        if (item.selisih > 0) badge = "bg-blue-100 text-blue-800";
+        else if (item.selisih < 0) badge = "bg-rose-100 text-rose-700";
+
+        container.innerHTML += `
+          <div class="border border-slate-200 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-slate-400 font-semibold">${item.tanggal}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${badge}">
+                ${item.status} (${formatRp(item.selisih)})
+              </span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-600">
+              <span>Sistem: <strong>${formatRp(item.omzetSistem)}</strong></span>
+              <span>Fisik: <strong>${formatRp(item.uangAktual)}</strong></span>
+            </div>
+            ${item.catatan ? `<p class="text-xs text-slate-400 italic">${item.catatan}</p>` : ""}
           </div>
         `;
       });
